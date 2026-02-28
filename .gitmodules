@@ -1,0 +1,6 @@
+[submodule "mrio_pipeline"]
+	path = mrio_pipeline
+	url = https://github.com/louis-de-neve/mrio_pipeline.git
+[submodule "bd_leakage_ratios"]
+	path = bd_leakage_ratios
+	url = https://github.com/thomasball42/bd_leakage_ratios.git
