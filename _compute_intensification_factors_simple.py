@@ -51,7 +51,7 @@ for i, ((area, item, item_code), g) in enumerate(wide.groupby(["Area", "Item", "
         continue
 
     try:
-        beta, intercept, r_value, p_value, std_err = stats.linregress(diff_log_AH[mask], diff_log_P[mask])
+        beta, intercept, r_value, p_value, std_err = stats.linregress(diff_log_P[mask], diff_log_AH[mask])
     except Exception as e:
         print(f"Error for {area} - {item}: {e}")
         continue
