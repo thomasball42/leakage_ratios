@@ -4,8 +4,8 @@ import numpy as np
 import scipy.stats as stats
 
 DATA_PATH: Path = Path("mrio_pipeline", "input_data")
-OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_expanding.csv")
-WINDOW_SIZE: int = 7  # minimum number of years in the first (expanding) window
+OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_rolling.csv")
+WINDOW_SIZE: int = 7  # number of years in each fixed-width rolling window
 
 elements = ["Area harvested", "Production", "Yield"]
 columns = ["Area", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
@@ -59,9 +59,10 @@ for i, ((area, item, item_code), g) in enumerate(groups):
         f"current_yield_{yield_unit}": g["Yield"].values[-1],
     }
 
-    for e in range(WINDOW_SIZE - 1, len(diff_log_AH) + 1):
-        window_AH = diff_log_AH[:e]
-        window_P = diff_log_P[:e]
+    n_diffs_per_window = WINDOW_SIZE - 1
+    for start in range(0, len(diff_log_AH) - n_diffs_per_window + 1):
+        window_AH = diff_log_AH[start:start + n_diffs_per_window]
+        window_P = diff_log_P[start:start + n_diffs_per_window]
 
         mask = np.isfinite(window_AH) & np.isfinite(window_P)
         if mask.sum() < 3:
@@ -70,10 +71,11 @@ for i, ((area, item, item_code), g) in enumerate(groups):
         try:
             beta, intercept, r_value, p_value, std_err = stats.linregress(window_AH[mask], window_P[mask])
         except Exception as exc:
-            print(f"Error for {area} - {item} (window ending {years[e]}): {exc}")
+            end_year = years[start + n_diffs_per_window]
+            print(f"Error for {area} - {item} (window ending {end_year}): {exc}")
             continue
 
-        end_year = int(years[e])
+        end_year = int(years[start + n_diffs_per_window])
         record[f"beta_{end_year}"] = beta
 
     records.append(record)
