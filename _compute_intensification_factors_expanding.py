@@ -68,7 +68,7 @@ for i, ((area, item, item_code), g) in enumerate(groups):
             continue
 
         try:
-            beta, intercept, r_value, p_value, std_err = stats.linregress(window_AH[mask], window_P[mask])
+            beta, intercept, r_value, p_value, std_err = stats.linregress(window_P[mask], window_AH[mask])
         except Exception as exc:
             print(f"Error for {area} - {item} (window ending {years[e]}): {exc}")
             continue
