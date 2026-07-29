@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-dat_path = Path("calculated_parameters") / "intensification_factors_rolling.csv"
+dat_path = Path("intensification_analysis") / "calculated_parameters" / "intensification_factors_simple.csv"
 figs_path = Path(".." , "figs")
 
 df = pd.read_csv(dat_path)
@@ -47,24 +47,31 @@ print(areas)
 
 dfx = df[df.Item.isin(items) & df.Area.isin(areas)]
 
-print(dfx)
-
-quit()
-
 fig, ax = plt.subplots(figsize=(10, 6))
 
 for _ in [0, 1]:
     ax.axhline(y=_, color="k", linestyle="--", linewidth=0.5, alpha = 0.5)
 
-for idx, row in dfx.iterrows():
+labels = []
+for i, (idx, row) in enumerate(dfx.iterrows()):
 
     item = row.Item
-    beta_vals = row[row.index.str.startswith("beta_")].values
-    beta_years = [int(c.split("_")[-1]) for c in row.index if c.startswith("beta_")]
+    beta_vals = row.beta
+    beta_sem = row.beta_std_err
+
+    # beta_years = [int(c.split("_")[-1]) for c in row.index if c.startswith("beta_")]
 
     label = f"{item} ({row.Area})"
+    labels.append(label)
+    
+    ax.errorbar(
+        x=i,
+        y=beta_vals,
+        yerr=beta_sem,
+        alpha = 0.7
+    )
 
-    ax.plot(beta_years, beta_vals, label=label, alpha = 0.7)
+ax.set_xticks(ax.get_xticks(), labels = labels, rotation = 45, ha = "right")
 
 ax.set_xlabel("Year")
 ax.set_ylabel(f"Extensification parameter ($\\beta$)")
