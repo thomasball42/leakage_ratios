@@ -4,17 +4,29 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 dat_path = Path("calculated_parameters") / "intensification_factors_rolling.csv"
+figs_path = Path(".." , "figs")
 
 df = pd.read_csv(dat_path)
 
 all_items = df.Item.unique()
 all_areas = df.Area.unique()
 
-ifilt = ["rice", "wheat", "maize"]
+ifilt = [
+        "rice", 
+        "wheat", 
+        "maize",
+        "sorghum",
+        "soybeans",
+        "barley"
+        ]
 iexcl = [
         "buckwheat", "green corn"
          ]
-afilt = ["World"] 
+afilt = [
+        # "United Kingdom", "France", "Brazil", "China", "India", "United States"
+        "World"
+        ] 
+aexcl = ["taiwan"]
 
 def _filter_list(all_, filt_, excl_):
     if not filt_:
@@ -28,7 +40,7 @@ def _filter_list(all_, filt_, excl_):
     ]
 
 items = _filter_list(all_items, ifilt, iexcl)
-areas = _filter_list(all_areas, afilt, [])
+areas = _filter_list(all_areas, afilt, aexcl)
 
 print(items)
 print(areas)
@@ -39,7 +51,7 @@ print(dfx)
 
 fig, ax = plt.subplots(figsize=(10, 6))
 
-for _ in [-1, 0, 1]:
+for _ in [0, 1]:
     ax.axhline(y=_, color="k", linestyle="--", linewidth=0.5, alpha = 0.5)
 
 for idx, row in dfx.iterrows():
@@ -50,10 +62,12 @@ for idx, row in dfx.iterrows():
 
     label = f"{item} ({row.Area})"
 
-    ax.plot(beta_years, beta_vals, label=label)
+    ax.plot(beta_years, beta_vals, label=label, alpha = 0.7)
 
 ax.set_xlabel("Year")
-ax.set_ylabel("Extensification parameter (beta)")
+ax.set_ylabel(f"Extensification parameter ($\\beta$)")
 ax.legend()
 
 plt.show()
+
+fig.savefig(figs_path / f"intensification_factors_rolling_{"_".join(areas)}.png", dpi=300, bbox_inches="tight")
