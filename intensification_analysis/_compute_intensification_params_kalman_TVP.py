@@ -158,8 +158,8 @@ def build_annual_diffs(years, log_AH, log_P):
     ah = pd.Series(log_AH, index=years).reindex(full_years)
     p_ = pd.Series(log_P, index=years).reindex(full_years)
 
-    a_t = ah.diff().copy().values[1:]
-    p_t = p_.diff().copy().values[1:]
+    a_t = np.array(ah.diff().values[1:], dtype=float)
+    p_t = np.array(p_.diff().values[1:], dtype=float)
     diff_years = full_years[1:]
 
     # demean over available points -- equivalent to fitting a fixed intercept

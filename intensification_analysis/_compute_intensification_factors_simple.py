@@ -4,7 +4,7 @@ import numpy as np
 import scipy.stats as stats
 
 DATA_PATH: Path = Path("mrio_pipeline", "input_data")
-OUT_PATH: Path = Path("calculated_parameters", "intensification_factors.csv")
+OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_simple.csv")
 
 elements = ["Area harvested", "Production", "Yield"]
 columns = ["Area", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
