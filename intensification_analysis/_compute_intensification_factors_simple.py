@@ -7,7 +7,7 @@ DATA_PATH: Path = Path("mrio_pipeline", "input_data")
 OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_simple.csv")
 
 elements = ["Area harvested", "Production", "Yield"]
-columns = ["Area", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
+columns = ["Area", "Area Code", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
 
 df = pd.read_csv(
     DATA_PATH / "Production_Crops_Livestock_E_All_Data_(Normalized).csv",
@@ -28,12 +28,12 @@ df = df[df.Element.isin(elements)]
 crop_items = df.loc[df.Element == "Area harvested", "Item"].unique()
 df = df[df.Item.isin(crop_items)]
 
-wide = df.pivot_table(index=["Area", "Item", "Item Code", "Year"], columns="Element", values="Value").reset_index()
+wide = df.pivot_table(index=["Area", "Area Code", "Item", "Item Code", "Year"], columns="Element", values="Value").reset_index()
 
 records = []
-for i, ((area, item, item_code), g) in enumerate(wide.groupby(["Area", "Item", "Item Code"])):
+for i, ((area, area_code, item, item_code), g) in enumerate(wide.groupby(["Area", "Area Code", "Item", "Item Code"])):
 
-    print(i + 1, "/", len(wide.groupby(["Area", "Item", "Item Code"])), area, item, item_code)
+    print(i + 1, "/", len(wide.groupby(["Area", "Area Code", "Item", "Item Code"])), area, area_code, item, item_code)
 
     g = g.sort_values("Year").dropna(subset=elements)
     if len(g) < 4:
@@ -59,6 +59,7 @@ for i, ((area, item, item_code), g) in enumerate(wide.groupby(["Area", "Item", "
     
     records.append({
         "Area": area,
+        "Area Code": area_code,
         "Item": item,
         "Item Code": item_code,
         "current_year": int(g["Year"].values[-1]),

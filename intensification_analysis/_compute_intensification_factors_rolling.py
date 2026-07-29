@@ -8,7 +8,7 @@ OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_rolling.
 WINDOW_SIZE: int = 7  # number of years in each fixed-width rolling window
 
 elements = ["Area harvested", "Production", "Yield"]
-columns = ["Area", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
+columns = ["Area", "Area Code", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
 
 df = pd.read_csv(
     DATA_PATH / "Production_Crops_Livestock_E_All_Data_(Normalized).csv",
@@ -29,11 +29,11 @@ df = df[df.Element.isin(elements)]
 crop_items = df.loc[df.Element == "Area harvested", "Item"].unique()
 df = df[df.Item.isin(crop_items)]
 
-wide = df.pivot_table(index=["Area", "Item", "Item Code", "Year"], columns="Element", values="Value").reset_index()
+wide = df.pivot_table(index=["Area", "Area Code", "Item", "Item Code", "Year"], columns="Element", values="Value").reset_index()
 
 records = []
-groups = wide.groupby(["Area", "Item", "Item Code"])
-for i, ((area, item, item_code), g) in enumerate(groups):
+groups = wide.groupby(["Area", "Area Code", "Item", "Item Code"])
+for i, ((area, area_code, item, item_code), g) in enumerate(groups):
 
     print(i + 1, "/", len(groups), area, item, item_code)
 
@@ -51,6 +51,7 @@ for i, ((area, item, item_code), g) in enumerate(groups):
 
     record = {
         "Area": area,
+        "Area Code": area_code,
         "Item": item,
         "Item Code": item_code,
         "current_year": int(years[-1]),
