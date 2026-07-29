@@ -4,8 +4,8 @@ import numpy as np
 import scipy.stats as stats
 
 DATA_PATH: Path = Path("mrio_pipeline", "input_data")
-OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_rolling.csv")
-WINDOW_SIZE: int = 7  # number of years in each fixed-width rolling window
+OUT_PATH: Path = Path("intensification_analysis", "calculated_parameters", "intensification_factors_rolling.csv")
+WINDOW_SIZE: int = 5  # number of years in each fixed-width rolling window
 
 elements = ["Area harvested", "Production", "Yield"]
 columns = ["Area", "Area Code", "Item", "Item Code", "Element", "Year", "Value", "Unit"]

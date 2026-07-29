@@ -4,7 +4,7 @@ import numpy as np
 import scipy.stats as stats
 
 DATA_PATH: Path = Path("mrio_pipeline", "input_data")
-OUT_PATH: Path = Path("calculated_parameters", "intensification_factors_simple.csv")
+OUT_PATH: Path = Path("intensification_analysis", "calculated_parameters", "intensification_factors_simple.csv")
 
 elements = ["Area harvested", "Production", "Yield"]
 columns = ["Area", "Area Code", "Item", "Item Code", "Element", "Year", "Value", "Unit"]
@@ -31,9 +31,10 @@ df = df[df.Item.isin(crop_items)]
 wide = df.pivot_table(index=["Area", "Area Code", "Item", "Item Code", "Year"], columns="Element", values="Value").reset_index()
 
 records = []
-for i, ((area, area_code, item, item_code), g) in enumerate(wide.groupby(["Area", "Area Code", "Item", "Item Code"])):
+groups = wide.groupby(["Area", "Area Code", "Item", "Item Code"])
+for i, ((area, area_code, item, item_code), g) in enumerate(groups):
 
-    print(i + 1, "/", len(wide.groupby(["Area", "Area Code", "Item", "Item Code"])), area, area_code, item, item_code)
+    print(i + 1, "/", len(groups), area, area_code, item, item_code)
 
     g = g.sort_values("Year").dropna(subset=elements)
     if len(g) < 4:
