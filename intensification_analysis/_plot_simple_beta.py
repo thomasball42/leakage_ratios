@@ -5,6 +5,10 @@ from pathlib import Path
 
 dat_path = Path("intensification_analysis") / "calculated_parameters" / "intensification_factors_simple.csv"
 figs_path = Path(".." , "figs")
+country_codes = pd.read_excel(Path(".", "mrio_pipeline", "input_data", "nocsDataExport_20251021-164754.xlsx"))
+
+print(country_codes)
+quit()
 
 df = pd.read_csv(dat_path)
 
@@ -24,7 +28,9 @@ iexcl = [
          ]
 afilt = [
         # "United Kingdom", "France", "Brazil", "China", "India", "United States"
-        "World"
+        "World",
+        "United Kingdom",
+        "Brazil",
         ] 
 aexcl = ["taiwan"]
 
@@ -63,20 +69,22 @@ for i, (idx, row) in enumerate(dfx.iterrows()):
 
     label = f"{item} ({row.Area})"
     labels.append(label)
-    
+
     ax.errorbar(
         x=i,
         y=beta_vals,
         yerr=beta_sem,
+        fmt="o",
         alpha = 0.7
     )
 
-ax.set_xticks(ax.get_xticks(), labels = labels, rotation = 45, ha = "right")
+ax.set_xticks(np.arange(len(labels)), labels = labels, rotation = 90, ha = "right")
 
-ax.set_xlabel("Year")
+
 ax.set_ylabel(f"Extensification parameter ($\\beta$)")
 ax.legend()
 
+fig.tight_layout()
 plt.show()
 
 fig.savefig(figs_path / f"intensification_factors_rolling_{"_".join(areas)}.png", dpi=300, bbox_inches="tight")
