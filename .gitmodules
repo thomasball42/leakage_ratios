@@ -4,3 +4,6 @@
 [submodule "bd_leakage_ratios"]
 	path = bd_leakage_ratios
 	url = https://github.com/thomasball42/bd_leakage_ratios.git
+[submodule "extensification_analysis"]
+	path = extensification_analysis
+	url = https://github.com/thomasball42/extensification_factors.git
